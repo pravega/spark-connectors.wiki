@@ -51,6 +51,17 @@ First identify the branch you'll be working on. It will be named ```rX.Y```, e.g
 2. Changing ```connectorVersion``` and ```pravegaVersion``` in ```gradle.properties``` from ```X.Y.Z-SNAPSHOT``` to ```X.Y.Z```. For example, if the current value is connectorVersion=```0.2.1-SNAPSHOT```, then change it to ```connectorVersion=0.2.1```.
 3. Push this commit
 4. Tag the commit with ```vX.Y.Z-rc0``` and push this tag. For example, ```v0.2.1-rc0```.
-5. Drop the artifacts in sonatype in the last release candidate if there is one.
-6. Publish the release artifacts in the staging maven repository for verification. (Note: 1. Do not click "Release" in this step! 2. For now, we need to 7. publish the recent three Flink versions(on three branches) and two Scala version connector, so there will be totally six artifacts to publish)
-Delete this temporary branch.
+5. Publish the artifacts in sonatype in the last release candidate if there is one.
+6. Publish the release artifacts in the staging maven repository for verification. 
+7. Delete this temporary branch.
+
+## Publishing to sonatype maven repository
+For step 5, please run the following steps:
+- Build with the following command:
+```
+./gradlew clean assemble publishToRepo -PdoSigning=true -Psigning.password=<signing-password> -PpublishUrl=mavenCentral -PpublishUsername=<sonatype-username> -PpublishPassword=<sonatype-password>
+```
+- Login to Nexus Repository Manager using sonatype credentials with write access to io.pravega group.
+- Under Build Promotion -> Staging Repositories, locate the staging repository that was created for the latest publish (format iopravega-XXXX, for example iopravega-1004)
+- Select the repository and select the Close button in the top menu bar. This will perform validations to ensure that the contents meets the maven requirements (contains signatures, javadocs, sources, etc). This operation takes a short time to complete, press the Refresh button in the top menu bar occasionally until the operation completes.
+- Once the operation completes, locate the URL field in the Summary tab of the newly closed repository (it will be something like https://oss.sonatype.org/content/repositories/iopravega-XXXX where XXXX is the number of the staging repository). This should be tested to ensure that all artifacts are present and functions as expected.
