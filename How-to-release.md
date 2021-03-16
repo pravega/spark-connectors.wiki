@@ -6,7 +6,7 @@ Before you begin, take a moment to ensure that you have the following:
    a. Sonatype uses JIRA to manage requests.
 	1. Create your [JIRA account](https://issues.sonatype.org/secure/Signup!default.jspa)
 	2. Leave a comment under [OSSRH-30708](https://issues.sonatype.org/browse/OSSRH-30708) to request permission
-           Example: @Joel Orlina Could you add me to the project release?
+Example: @Joel Orlina Could you add me to the project release?
 2. Prepare GPG signing key and password following
    https://docs.github.com/en/github/authenticating-to-github/generating-a-new-gpg-key
    Create the secring.gpg
