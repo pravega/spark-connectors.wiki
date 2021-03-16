@@ -122,7 +122,7 @@ git log <commit-id-of-last-release>..<current-commit-id>
 Finally, click the "Publish release" button to publish git github release.
 
 ### Step 3: Releasing the artifact to maven central
-If release candidate phase is ommitted, please refer to the above section to publish the artifact first. Choose the latest release candidate in sonatype and click on the "Release" button in the top menu bar to release the artifact. Wait until it shows up in Maven Central, it takes some time.
+If release candidate phase is ommitted, please refer to [the above section](#preparing-the-branch-and-release-notes) to publish the artifact first. Choose the latest release candidate in sonatype and click on the "Release" button in the top menu bar to release the artifact. Wait until it shows up in Maven Central, it takes some time.
 
 # After the release
 Once the release is done, create an issue and corresponding pull request to change the ```connectorVersion``` in ```gradle.properties``` to ```X.Y.(Z+1)-SNAPSHOT``` for the release branch.
