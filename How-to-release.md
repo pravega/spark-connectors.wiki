@@ -65,3 +65,64 @@ For step 5, please run the following steps:
 - Under Build Promotion -> Staging Repositories, locate the staging repository that was created for the latest publish (format iopravega-XXXX, for example iopravega-1004)
 - Select the repository and select the Close button in the top menu bar. This will perform validations to ensure that the contents meets the maven requirements (contains signatures, javadocs, sources, etc). This operation takes a short time to complete, press the Refresh button in the top menu bar occasionally until the operation completes.
 - Once the operation completes, locate the URL field in the Summary tab of the newly closed repository (it will be something like https://oss.sonatype.org/content/repositories/iopravega-XXXX where XXXX is the number of the staging repository). This should be tested to ensure that all artifacts are present and functions as expected.
+
+## Verifying and voting the release candidate
+The community including the release manager will be responsible for verifying the release candidate. There are a few things to check including
+
+- All the unit and integration tests pass
+- Checksums of the artifacts and source code are correct
+- Verify that it can locate, build and run with the staging artifacts. For example, use the [Pravega samples](https://github.com/pravega/pravega-samples) and checkout dev branch to verify. Better to run some Flink applications in it to make sure the connector works well as expected.
+It is possible that a release candidate is problematic and we need to do a new release candidate. In this case, we need to repeat the steps above as many times as needed.
+
+Once the community passes the vote, the formal release can go on.
+
+## Formal release
+### Step 1: Tagging
+```
+# Checkout to the latest successful-voted tag
+git checkout v0.3.0-rc2
+# Tag this commit as `v0.3.0` and push
+git tag v0.3.0
+git push origin v0.3.0
+```
+### Step 2: Create a release on GitHub
+On the GitHub repository page, go to "Releases" and create a new draft. On the draft, fill out the tag field and select the appropriate branch, and then:
+#### Prepare the distribution artifacts
+Run the following commands to build the distribution artifacts
+```
+git checkout r0.3
+./gradlew clean install
+```
+The files resulting from the build will be under ```~/.m2/repository/io/pravega/pravega-connectors-spark-<SPARK-VERSION>_<SCALA-VERSION>/<RELEASE-VERSION>```. For each one of the ```.jar``` files in that directory, generate checksums (currently ```md5```, ```sha1```, and ```sha256```). It is easy to do it with a simple bash script along the lines of:
+```
+#!/bin/bash
+
+for file in ./*.jar ; do md5sum $file > $file.md5 ; done
+for file in ./*.jar ; do shasum -a 1 $file > $file.sha1 ; done
+for file in ./*.jar ; do shasum -a 256 $file > $file.sha256 ; done
+```
+_Note_: In the future, we might want to automate the generation of checksums via gradle.
+
+#### Prepare the source code
+Source code is also required in the release. For source code, we need to clean up the unnecessary files such as IDE settings, local temp files, logs and files in the submodule, and then package the folder into a ```.zip``` file and a ```.tar.gz``` file. For each file, we still need to generate checksums (currently ```md5```, ```sha1```, and ```sha256```).
+
+#### Upload the files to the pre-release draft
+In the draft on GitHub, upload all the jar files and source code package (and its checksums).
+
+#### Release notes
+Create a release notes text file containing the following:
+1. The prepared introductory text, highlighting the important changes going in the release.
+2. A full list of commits that you can get with the following command:
+```
+git log <commit-id-of-last-release>..<current-commit-id>
+```
+- ```<commit-id-of-last-release>``` depends on the kind of release you are doing. If it is bug-fix release, then we can use the tag of the last branch release. For new branches, we have been adding ```branch-X.Y``` tags at the branch point for convenience.
+- ```<current-commit-id>``` is the commit point of the release candidate you are working on.
+
+Finally, click the "Publish release" button to publish git github release.
+
+### Step 3: Releasing the artifact to maven central
+If release candidate phase is ommitted, please refer to the above section to publish the artifact first. Choose the latest release candidate in sonatype and click on the "Release" button in the top menu bar to release the artifact. Wait until it shows up in Maven Central, it takes some time.
+
+# After the release
+Once the release is done, create an issue and corresponding pull request to change the ```connectorVersion``` in ```gradle.properties``` to ```X.Y.(Z+1)-SNAPSHOT``` for the release branch.
