@@ -1,4 +1,4 @@
-# Apache Flink Connectors for Pravega
+# Apache Spark Connectors for Pravega
 
 This wiki describes the connectors to read and write [Pravega](https://pravega.io/) streams with Apache Spark stream processing applications.
 
